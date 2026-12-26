@@ -1,0 +1,33 @@
+# MY LIFE TRACKER — RELEASE FINALE
+
+## File inclusi
+- `index.html`: applicazione finale consolidata, basata sulla versione funzionante 3.3.
+- `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`: installazione PWA.
+- `MY-LIFE-TRACKER-MIGRAZIONE-FINALE.sql`: estensioni additive al database Supabase.
+
+## Prima attivazione (una sola volta)
+1. Apri il progetto Supabase già usato dall'app.
+2. Vai in SQL Editor → New query.
+3. Apri `MY-LIFE-TRACKER-MIGRAZIONE-FINALE.sql`, copia tutto il contenuto, incollalo nell'editor e premi Run.
+4. La migrazione aggiunge campi per ricevute, viaggi e ordini e crea le tabelle `monthly_budgets` e `user_reminders`. Non elimina o riscrive i dati esistenti.
+
+## Installazione su Chromebook
+1. Scarica ed estrai `MY-LIFE-TRACKER-FINALE.zip` nella cartella Download.
+2. Nel Terminale arresta il server con Ctrl+C.
+3. Copia nella cartella del progetto tutti e cinque i file: `index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`. Conserva prima il file `index.html` esistente.
+4. Avvia il server dalla cartella del progetto: `python3 -m http.server 3000`.
+5. Apri `http://localhost:3000` e fai Ctrl+Shift+R.
+6. Per installarla come app, usa il pulsante Installa se compare o il menu Chrome → Installa MY LIFE TRACKER.
+
+## Funzioni e limiti operativi
+- I calendari delle singole sezioni restano separati; la Dashboard ha solo un calendario mensile di riferimento.
+- Il centro notifiche riepiloga promemoria, esami, viaggi, pagamenti ricorrenti e obiettivi in scadenza quando l'app è aperta. Non invia notifiche push in background.
+- Il globo e il modello corporeo sono visualizzazioni 3D esplorabili; coordinate e misure geografiche dipendono dai dati che inserisci.
+- La previsione finanziaria è una stima aritmetica sui movimenti e ricorrenze inseriti, non un collegamento bancario né consulenza finanziaria.
+- Foto, documenti e ricevute usano il bucket privato Supabase già configurato; il browser deve avere connessione per caricare e scaricare i file.
+- Export JSON/CSV/XLSX e promemoria mensile per il backup sono disponibili. Le copie vengono scaricate sul dispositivo: non è configurato un backup cloud automatico.
+- Ogni persona può creare un account autonomo. I dati restano separati tramite autenticazione Supabase e policy RLS già abilitate nel progetto. Non è previsto un profilo condiviso tra utenti.
+- La PWA conserva in cache il guscio dell'interfaccia. Autenticazione, sincronizzazione e dati Supabase richiedono connessione Internet.
+
+## Verifiche eseguite
+Sintassi JavaScript, struttura HTML, unicità degli ID, manifest, icone e file PWA sono stati controllati. Le operazioni Supabase nuove si attivano dopo la migrazione SQL e richiedono una verifica con il tuo account nel browser.
