@@ -50,6 +50,39 @@ create table if not exists public.user_reminders (
   constraint user_reminders_title_not_blank check (length(trim(title)) > 0)
 );
 
+-- Appelli multipli collegati agli esami: una riga per ciascuna data disponibile.
+create table if not exists public.exam_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  exam_id uuid not null references public.exams(id) on delete cascade,
+  session_date date not null,
+  status text not null default 'available' check (status in ('available','booked','attended','cancelled')),
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint exam_sessions_unique_date unique (exam_id, session_date)
+);
+
+-- Migra la data già presente nell'esame come primo appello, senza duplicare righe.
+insert into public.exam_sessions (user_id, exam_id, session_date, status)
+select e.user_id, e.id, e.exam_date,
+  case when e.status = 'done' then 'attended' when e.status = 'booked' then 'booked' else 'available' end
+from public.exams e
+where e.exam_date is not null
+on conflict (exam_id, session_date) do nothing;
+
+create index if not exists exam_sessions_user_date_idx on public.exam_sessions(user_id, session_date asc);
+
+-- Aggiornamento automatico e isolamento per utente.
+drop trigger if exists exam_sessions_set_updated_at on public.exam_sessions;
+create trigger exam_sessions_set_updated_at before update on public.exam_sessions
+for each row execute function public.set_updated_at();
+alter table public.exam_sessions enable row level security;
+drop policy if exists exam_sessions_owner_all on public.exam_sessions;
+create policy exam_sessions_owner_all on public.exam_sessions
+for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.exam_sessions to authenticated;
+
 create index if not exists monthly_budgets_user_month_idx on public.monthly_budgets(user_id, budget_month desc);
 create index if not exists user_reminders_user_date_idx on public.user_reminders(user_id, remind_at asc);
 
